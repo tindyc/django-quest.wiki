@@ -27,30 +27,36 @@ This wiki is your **map** for everything around the Django Quest workshop:
 
 ---
 
-## 🗺️ Choose Your Path
+## 🧭 Choose Your Path
 
-<div align="center">
+### 🚀 Start the Django Quest
+A guided, step-by-step journey where you build the entire Django project using **GitHub Issues**, committing code as you go.
 
-<table>
-  <tr>
-    <td align="center">
-      <h3>📚 Learn Django Basics</h3>
-      <p>Follow a friendly, detailed walkthrough of a full Django setup.</p>
-      <a href="https://github.com/tindyc/django-quest/wiki/Django-Set-up-Guide">
-        <img src="https://img.shields.io/badge/Start-Learning_Guide-1DB954?style=for-the-badge&logo=readme&logoColor=white" alt="Start Learning Guide">
-      </a>
-    </td>
-    <td align="center">
-      <h3>🧪 Do the Django Quest</h3>
-      <p>Turn what you learned into action with GitHub Issues driven tasks.</p>
-      <a href="https://github.com/tindyc/django-quest" target="_blank">
-        <img src="https://img.shields.io/badge/Open-Django_Quest_Template-ff8800?style=for-the-badge&logo=github&logoColor=white" alt="Open Django Quest Template">
-      </a>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <a href="https://github.com/tindyc/django-quest" target="_blank">
+    <img src="https://img.shields.io/badge/Begin-Django_Quest-ff8800?style=for-the-badge&logo=github&logoColor=white">
+  </a>
+</p>
 
-</div>
+<p align="center" style="font-size: 13px; color: #555;">
+  You complete real tasks, commit code, and watch the project come to life.
+</p>
+
+---
+
+### 📚 Learn Django Basics
+Explore friendly explanations, diagrams, and detailed notes about how Django works.
+
+<p align="center">
+  <a href="https://github.com/tindyc/django-quest/wiki/Django-Set-up-Guide">
+    <img src="https://img.shields.io/badge/Open-Learning_Guide-1DB954?style=for-the-badge">
+  </a>
+</p>
+
+<p align="center" style="font-size: 13px; color: #555;">
+  Optional background knowledge before or during the Quest.
+</p>
+
 
 ---
 
