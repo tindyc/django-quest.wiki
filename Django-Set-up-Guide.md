@@ -305,7 +305,7 @@ Open:
 <app_name>/views.py
 ```
 
-Replace or add:
+Add:
 
 ```python
 from django.http import HttpResponse  # imports the HttpResponse class
@@ -323,6 +323,8 @@ def home(request):
 - `home` is the function name.  
 - `request` is a parameter (a value passed in) representing the incoming HTTP request.  
 - `return` sends back the response.
+
+Later, when you add templates and a base layout, you’ll update this view to render a real HTML page instead of plain text.
 
 ---
 
@@ -677,7 +679,7 @@ So the full path is:
 <app_name>/templates/<app_name>/blog_list.html
 ```
 
-Now edit `blog_list.html`:
+Now edit `blog_list.html` (initial, standalone version):
 
 ```html
 <!DOCTYPE html>
@@ -714,6 +716,8 @@ Now edit `blog_list.html`:
 - `{% for post in posts %}` → loops through the `posts` list from the view  
 - `{{ post.title }}` → prints the `title` field of each `BlogPost`  
 - `|truncatechars:150` → filter to shorten long content  
+
+You’ll later refactor this template to use a shared `base.html` layout, but this standalone version is a good first step.
 
 ---
 
@@ -816,7 +820,7 @@ Create:
 <app_name>/templates/<app_name>/blog_detail.html
 ```
 
-Add:
+Add (initial, standalone version):
 
 ```html
 <!DOCTYPE html>
@@ -876,6 +880,7 @@ sequenceDiagram
 ```
 
 ---
+
 ## Use a Base Template with Django Template Inheritance
 
 By now you have:
@@ -887,23 +892,25 @@ By now you have:
 
 Each template currently has its **own full HTML structure**:
 
-- `<!DOCTYPE html>`
-- `<html>`, `<head>`, `<body>`
-- Page title
-- Layout
+- `<!DOCTYPE html>`  
+- `<html>`, `<head>`, `<body>`  
+- Page title  
+- Layout / header / footer  
 
 This works, but it means you are **repeating the same HTML** on every page.  
 Django gives you a better way: **template inheritance**.
 
 With template inheritance you:
 
-- Create **one base layout** (e.g. `base.html`)
-- Put shared HTML and navigation there
+- Create **one base layout** (e.g. `base.html`)  
+- Put shared HTML and navigation there  
 - Let other templates **extend** it and fill in only what changes (title + content)
+
+You’ll also upgrade your `home` view so it uses the same layout as your blog pages.
 
 ---
 
-### 1. Create `base.html`
+### 1. Create a branded `base.html`
 
 Create this file:
 
@@ -917,57 +924,238 @@ For example, if your app is called `blog`, the path will be:
 blog/templates/blog/base.html
 ```
 
-Add the following:
+Add:
 
 ```html
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>{% block title %}My Django Site{% endblock %}</title>
+    <title>{% block title %}Django Quest{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        --dq-bg: #050816;
+        --dq-panel: #0b1020;
+        --dq-accent: #22c55e;
+        --dq-accent-soft: rgba(34, 197, 94, 0.15);
+        --dq-text: #e5e7eb;
+        --dq-muted: #9ca3af;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        background: radial-gradient(circle at top, #111827, #020617 55%);
+        color: var(--dq-text);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .dq-shell {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 1.5rem 1rem 2.5rem;
+        width: 100%;
+      }
+
+      header.dq-header {
+        background: linear-gradient(135deg, #111827, #020617);
+        border-radius: 1.25rem;
+        padding: 1.25rem 1.5rem;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        box-shadow: 0 18px 45px rgba(15, 23, 42, 0.75);
+        margin-bottom: 1.75rem;
+      }
+
+      .dq-brand-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .dq-logo-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 999px;
+        background: radial-gradient(circle at 30% 20%, #4ade80, #16a34a 55%, #052e16);
+        box-shadow: 0 0 0 1px rgba(21, 128, 61, 0.6),
+          0 14px 30px rgba(22, 163, 74, 0.6);
+        font-weight: 700;
+        color: white;
+        letter-spacing: 0.08em;
+        font-size: 0.8rem;
+      }
+
+      .dq-title-block h1 {
+        font-size: 1.45rem;
+        margin: 0;
+        letter-spacing: 0.03em;
+      }
+
+      .dq-title-block p {
+        margin: 0.25rem 0 0;
+        font-size: 0.9rem;
+        color: var(--dq-muted);
+      }
+
+      .dq-badge {
+        padding: 0.4rem 0.75rem;
+        border-radius: 999px;
+        background: var(--dq-accent-soft);
+        color: var(--dq-accent);
+        font-size: 0.75rem;
+        font-weight: 600;
+        border: 1px solid rgba(34, 197, 94, 0.45);
+        white-space: nowrap;
+      }
+
+      nav.dq-nav {
+        margin-top: 1rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        font-size: 0.9rem;
+      }
+
+      nav.dq-nav a {
+        color: var(--dq-text);
+        text-decoration: none;
+        padding: 0.35rem 0.7rem;
+        border-radius: 999px;
+        border: 1px solid transparent;
+      }
+
+      nav.dq-nav a:hover {
+        border-color: rgba(148, 163, 184, 0.6);
+        background: rgba(15, 23, 42, 0.9);
+      }
+
+      nav.dq-nav a.dq-primary {
+        background: var(--dq-accent);
+        color: #022c22;
+        font-weight: 600;
+        box-shadow: 0 12px 25px rgba(34, 197, 94, 0.28);
+      }
+
+      main.dq-main {
+        background: rgba(15, 23, 42, 0.92);
+        border-radius: 1.25rem;
+        padding: 1.5rem 1.6rem 1.8rem;
+        border: 1px solid rgba(30, 64, 175, 0.5);
+        box-shadow: 0 18px 45px rgba(15, 23, 42, 0.85);
+      }
+
+      footer.dq-footer {
+        margin-top: 1.5rem;
+        padding: 1.1rem 1.4rem 0.2rem;
+        border-radius: 1.25rem;
+        border: 1px solid rgba(55, 65, 81, 0.8);
+        background: radial-gradient(circle at top left, #111827, #020617 60%);
+        font-size: 0.8rem;
+        color: var(--dq-muted);
+      }
+
+      .dq-footer-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+
+      .dq-footer-row strong {
+        color: var(--dq-accent);
+      }
+
+      .dq-footer-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.25rem 0.6rem;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        background: rgba(15, 23, 42, 0.9);
+      }
+
+      .dq-footer-badge span {
+        font-size: 0.75rem;
+      }
+
+      @media (max-width: 640px) {
+        header.dq-header,
+        main.dq-main,
+        footer.dq-footer {
+          padding-left: 1.1rem;
+          padding-right: 1.1rem;
+        }
+      }
+    </style>
   </head>
   <body>
-    <header>
-      <nav>
-        <a href="{% url 'home' %}">Home</a> |
-        <a href="{% url 'blog_list' %}">Blog</a>
-      </nav>
-      <hr />
-    </header>
+    <div class="dq-shell">
+      <header class="dq-header">
+        <div class="dq-brand-row">
+          <div style="display: flex; gap: 0.85rem; align-items: center">
+            <div class="dq-logo-mark">DQ</div>
+            <div class="dq-title-block">
+              <h1>Django Quest</h1>
+              <p>Your guided path to a real Django project.</p>
+            </div>
+          </div>
+          <div class="dq-badge">Learning Quest • In Progress</div>
+        </div>
 
-    <main>
-      {% block content %}
-      <!-- Each page will put its main content here -->
-      {% endblock %}
-    </main>
+        <nav class="dq-nav">
+          <a href="{% url 'home' %}" class="dq-primary">Home</a>
+          <a href="{% url 'blog_list' %}">Blog</a>
+        </nav>
+      </header>
 
-    <footer>
-      <hr />
-      <p>Built in the Django Quest ✨</p>
-    </footer>
+      <main class="dq-main">
+        {% block content %}
+        <!-- Each page will put its main content here -->
+        {% endblock %}
+      </main>
+
+      <footer class="dq-footer">
+        <div class="dq-footer-row">
+          <p>
+            Built as part of the <strong>Django Quest</strong> learning
+            journey. Keep experimenting, keep shipping 🚀
+          </p>
+          <div class="dq-footer-badge">
+            <span>🏅 Django Quest</span>
+            <span>Beginner → Builder</span>
+          </div>
+        </div>
+      </footer>
+    </div>
   </body>
 </html>
 ```
 
-#### What are `{% block %}` tags?
+> Don’t worry if the CSS looks busy — the important Django parts are:
+>
+> - The `{% block title %}` and `{% block content %}` placeholders  
+> - The `{% url 'home' %}` and `{% url 'blog_list' %}` links in the navigation  
 
-- `{% block title %}...{% endblock %}`  
-  This defines a **placeholder** for the page title. Child templates can override it.
-
-- `{% block content %}...{% endblock %}`  
-  This defines where each page’s main content will go.
-
-Every template that **extends** `base.html` can fill in these blocks.
+All the styling just makes things look nicer.
 
 ---
 
 ### 2. Update `blog_list.html` to extend `base.html`
-
-Right now, `blog_list.html` has its own `<html>`, `<head>`, and `<body>` tags.  
-We will change it so it:
-
-- Extends the base template
-- Fills in the `title` and `content` blocks
 
 Open:
 
@@ -975,28 +1163,32 @@ Open:
 <app_name>/templates/<app_name>/blog_list.html
 ```
 
-Replace everything with:
+Replace **all** the old HTML with:
 
 ```django
 {% extends "<app_name>/base.html" %}
 
-{% block title %}Blog Posts{% endblock %}
+{% block title %}Blog Posts · Django Quest{% endblock %}
 
 {% block content %}
   <h1>Blog Posts</h1>
 
   {% if posts %}
     {% for post in posts %}
-      <article>
-        <h2>
-          <a href="{% url 'blog_detail' post.id %}">
+      <article style="margin-bottom: 1.25rem;">
+        <h2 style="margin-bottom: 0.25rem;">
+          <a href="{% url 'blog_detail' post.id %}" style="color: #4ade80; text-decoration: none;">
             {{ post.title }}
           </a>
         </h2>
-        <p><em>Published: {{ post.created_at|date:"F j, Y" }}</em></p>
-        <p>{{ post.content|truncatechars:150 }}</p>
-        <hr />
+        <p style="margin: 0 0 0.35rem; font-size: 0.85rem; color: #9ca3af;">
+          Published: {{ post.created_at|date:"F j, Y" }}
+        </p>
+        <p style="margin: 0; font-size: 0.95rem;">
+          {{ post.content|truncatechars:150 }}
+        </p>
       </article>
+      <hr style="border-color: rgba(55,65,81,0.8); margin: 0.75rem 0 1.1rem;" />
     {% endfor %}
   {% else %}
     <p>No posts yet. Log into the admin and create one.</p>
@@ -1004,8 +1196,13 @@ Replace everything with:
 {% endblock %}
 ```
 
-> 🔁 Notice:  
-> We no longer have `<html>`, `<head>`, or `<body>` here — those live in `base.html` now.
+Key bits:
+
+- `{% extends "<app_name>/base.html" %}` → use the shared layout  
+- `{% block title %}` → set the `<title>` for this page  
+- `{% block content %}` → put this page’s main HTML into the `content` block from `base.html`  
+
+Replace `<app_name>` with your actual app name (for example `blog`).
 
 ---
 
@@ -1022,57 +1219,103 @@ Replace everything with:
 ```django
 {% extends "<app_name>/base.html" %}
 
-{% block title %}{{ post.title }}{% endblock %}
+{% block title %}{{ post.title }} · Django Quest{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'blog_list' %}">← Back to all posts</a></p>
+  <p style="margin-top: 0; margin-bottom: 0.75rem;">
+    <a href="{% url 'blog_list' %}" style="text-decoration: none; color: #a5b4fc;">
+      ← Back to all posts
+    </a>
+  </p>
 
   <article>
-    <h1>{{ post.title }}</h1>
-    <p><em>Published: {{ post.created_at|date:"F j, Y, H:i" }}</em></p>
-    <p>{{ post.content }}</p>
+    <h1 style="margin-bottom: 0.3rem;">{{ post.title }}</h1>
+    <p style="margin-top: 0; margin-bottom: 0.75rem; color: #9ca3af; font-size: 0.9rem;">
+      Published: {{ post.created_at|date:"F j, Y, H:i" }}
+    </p>
+    <p style="margin: 0; font-size: 0.98rem;">{{ post.content }}</p>
   </article>
 {% endblock %}
 ```
 
-Again, this template now only defines the **unique content** for the detail page.  
-The layout, navigation, and footer come from `base.html`.
+Again, replace `<app_name>` with your app name (e.g. `blog`).  
+Now both list and detail pages use the same header, navigation, and footer from `base.html`.
 
 ---
 
-### 4. (Optional) Use `base.html` for your home page too
+### 4. Create a template for the homepage and update the `home` view
 
-If you want your homepage to share the same layout:
+So far, your `home` view returns a plain `HttpResponse`.  
+Let’s upgrade it to use the same `base.html` layout.
 
-1. Create a template for it:
+#### a) Create `home.html`
 
-   ```text
-   <app_name>/templates/<app_name>/home.html
-   ```
+Create:
 
-2. Add:
+```text
+<app_name>/templates/<app_name>/home.html
+```
 
-   ```django
-   {% extends "<app_name>/base.html" %}
+Add:
 
-   {% block title %}Home{% endblock %}
+```django
+{% extends "<app_name>/base.html" %}
 
-   {% block content %}
-     <h1>Welcome to your Django project</h1>
-     <p>Use the navigation above to explore your blog.</p>
-   {% endblock %}
-   ```
+{% block title %}Home · Django Quest{% endblock %}
 
-3. Update your `home` view in `views.py`:
+{% block content %}
+  <h1>Welcome to your Django Quest project</h1>
+  <p>
+    This is your starting hub. Use the navigation bar above to open your blog list,
+    explore posts, or extend this app with your own ideas.
+  </p>
 
-   ```python
-   from django.shortcuts import render
+  <ul>
+    <li>✅ Django project and app created</li>
+    <li>✅ BlogPost model and admin set up</li>
+    <li>✅ List and detail pages wired up</li>
+    <li>✨ Ready to add more features</li>
+  </ul>
+{% endblock %}
+```
 
-   def home(request):
-       return render(request, "<app_name>/home.html")
-   ```
+Remember to replace `<app_name>` with your app’s actual name.
 
-Now all three pages — home, blog list, and blog detail — share the same header, navigation, and footer.
+#### b) Update `home` in `views.py`
+
+Open:
+
+```text
+<app_name>/views.py
+```
+
+Change your `home` view from:
+
+```python
+from django.http import HttpResponse
+
+def home(request):
+    return HttpResponse("Hello, Django Quest!")
+```
+
+to:
+
+```python
+from django.shortcuts import render
+
+def home(request):
+    return render(request, "<app_name>/home.html")
+```
+
+If you already imported `render` earlier for `blog_list` / `blog_detail`, just reuse that import and update the function.
+
+Now:
+
+- `/` → uses `home.html` (and thus `base.html`)  
+- `/blog/` → list page with the same layout  
+- `/blog/<id>/` → detail page with the same layout  
+
+Everything feels like one cohesive site.
 
 ---
 
@@ -1093,9 +1336,9 @@ Then visit:
 Check that:
 
 - The navigation bar appears on every page  
-- The footer appears on every page  
+- The Django Quest branding and footer appear consistently  
 - The page titles (`<title>`) are different for each page  
-- Content looks correct and no template errors are shown
+- Content looks correct and no template errors are shown  
 
 ---
 
@@ -1143,5 +1386,5 @@ From here, you can shape it into anything you like 🚀
 ---
 
 # 🏅 Django Quest Badge  
-![Django Quest](https://img.shields.io/badge/Quest_Complete-Django_Builder-44aa44?style=for-the-badge&logo=django&logoColor=white)
 
+![Django Quest](https://img.shields.io/badge/Quest_Complete-Django_Builder-44aa44?style=for-the-badge&logo=django&logoColor=white)
