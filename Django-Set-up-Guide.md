@@ -6,337 +6,902 @@ Use `<project_name>` and `<app_name>` to choose your own names.
 
 ---
 
-# 📑 Table of Contents
+![Django Quest](https://img.shields.io/badge/Django_Quest-Learning_Guide-44aa44?style=for-the-badge&logo=python&logoColor=white)
 
-- [🎨 Overview Diagram](#-overview-diagram)
-- [1️⃣ Prepare Your Environment](#1️⃣-prepare-your-environment)
-- [2️⃣ Create Your Django Project](#2️⃣-create-your-django-project)
-- [3️⃣ Create a Django App](#3️⃣-create-a-django-app)
-- [4️⃣ Add View & URL](#4️⃣-add-view--url)
-- [🌐 URL Flow — Diagram & Explanation](#-url-flow--diagram--explanation)
-- [5️⃣ Create a Model & Apply Migrations](#5️⃣-create-a-model--apply-migrations)
-- [6️⃣ Create Superuser & Use Admin](#6️⃣-create-superuser--use-admin)
-- [🏁 Final Overview Diagram](#-final-overview-diagram)
-- [🎉 Completion](#-completion)
+You can use this guide to build **any** Django project. The blog example is just there to make things concrete.
 
 ---
 
-# 🎨 Overview Diagram
+## Table of Contents
 
-```mermaid
-flowchart TD
-    A[Setup Environment<br/>venv + install Django] --> B[Create Project<br/>django-admin startproject]
-    B --> C[Create App<br/>startapp]
-    C --> D[Add Views & URLs]
-    D --> E[Create Models]
-    E --> F[Run Migrations]
-    F --> G[Create Superuser & Use Admin]
-```
+- [Project Overview](#project-overview)
+- [Prepare Your Environment](#prepare-your-environment)
+- [Create the Django Project](#create-the-django-project)
+- [Understand the Project Structure](#understand-the-project-structure)
+- [Create a Django App](#create-a-django-app)
+- [Add Your First View and URL](#add-your-first-view-and-url)
+- [How Django Handles a Request](#how-django-handles-a-request)
+- [Create a Model (BlogPost example)](#create-a-model-blogpost-example)
+- [Apply Migrations](#apply-migrations)
+- [Use the Admin Site](#use-the-admin-site)
+- [Show Blog Posts on a Page (List view)](#show-blog-posts-on-a-page-list-view)
+- [Add a Blog Post Detail Page](#add-a-blog-post-detail-page)
+- [Full Request–Response Flow Diagrams](#full-requestresponse-flow-diagrams)
+- [What to Learn Next](#what-to-learn-next)
 
 ---
 
-# 1️⃣ Prepare Your Environment
+## Project Overview
 
-### 🔧 Upgrade Python tools
-```bash
-python -m pip install --upgrade pip setuptools wheel
+You will build a **small blog-style site** that has:
+
+- A Django project  
+- One app (you choose the name, e.g. `blog`, `main`, `core`)  
+- A `BlogPost` model  
+- A list page that shows all posts  
+- A detail page that shows one post  
+
+Under the hood you’ll learn how Django uses:
+
+- **Python functions** → views  
+- **Python classes** → models  
+- **Modules & imports** → `from x import y`  
+- **URLs** → routing  
+- **Templates** → HTML with placeholders  
+- **The ORM** → `BlogPost.objects.all()` to talk to the database  
+
+---
+
+## Prepare Your Environment
+
+All commands below are run **inside your project folder** in a terminal.
+
+### 1. Create a project folder
+
+You can call it anything, e.g.:
+
+```text
+django-quest-project/
 ```
 
-### 🏗️ Create a virtual environment
+Open your terminal in that folder.
+
+---
+
+### 2. Create a virtual environment
+
 ```bash
 python -m venv venv
 ```
 
-### 🚦 Activate it
-```bash
-# macOS / Linux
-source venv/bin/activate
+**What this does:**
 
-# Windows PowerShell
-venv\Scripts\Activate.ps1
+- Runs Python (`python`)
+- Tells it to use the built-in `venv` module (`-m venv`)
+- Creates a folder called `venv` that contains an **isolated Python environment**
 
-# Windows CMD
-venv\Scripts\activate.bat
+This means any packages you install (like Django) are kept **separate from your system Python**, which makes things safer and more predictable.
+
+Your folder now looks like:
+
+```text
+django-quest-project/
+├── venv/
+└── (nothing else yet)
 ```
 
-### 📦 Install Django
+---
+
+### 3. Activate the virtual environment
+
+On **macOS / Linux**:
+
+```bash
+source venv/bin/activate
+```
+
+On **Windows PowerShell**:
+
+```bash
+venv\Scripts\Activate.ps1
+```
+
+After activation, your terminal prompt should start with something like:
+
+```text
+(venv) >
+```
+
+**Why this matters:**
+
+- It tells your shell: “Use the Python that lives in `venv/`, not the global one.”
+- Every `python` and `pip` command now belongs to this project.
+
+---
+
+### 4. Upgrade `pip` (optional but recommended)
+
+```bash
+python -m pip install --upgrade pip
+```
+
+**Why:**
+
+- `pip` is the package installer for Python.
+- A newer `pip` understands more modern packages and avoids some common errors.
+
+---
+
+### 5. Install Django
+
 ```bash
 pip install django
 ```
 
-### 🧾 Save installed packages
+**What this does:**
+
+- Downloads the `django` package from the Python Package Index (PyPI)
+- Installs it into your active virtual environment
+
+You can confirm:
+
+```bash
+python -m django --version
+```
+
+---
+
+### 6. Save your dependencies
+
 ```bash
 pip freeze > requirements.txt
 ```
 
----
+This creates a file:
 
-## 📁 Environment Diagram
-
-```
-project-folder/
-│
-├── venv/                 (your Python sandbox)
-├── requirements.txt      (saved packages)
-└── ...                   (other project files)
+```text
+django-quest-project/
+├── venv/
+└── requirements.txt
 ```
 
+`requirements.txt` is a **list of all installed packages** and their versions.  
+Later, someone can re-create your environment with:
+
+```bash
+pip install -r requirements.txt
+```
+
 ---
 
-# 2️⃣ Create Your Django Project
+## Create the Django Project
+
+Run this in your project folder (with the venv activated):
 
 ```bash
 django-admin startproject <project_name> .
 ```
 
-### ▶️ Run your server
-```bash
-python manage.py runserver
-```
+Replace `<project_name>` with whatever you like, e.g. `config`, `mysite`, `project`.
 
-Visit:
-```
-http://127.0.0.1:8000/
-```
+The `.` at the end means:
 
----
+> “Create the project files **here**, not in a new nested folder.”
 
-## 📦 Project Structure
+Now your folder looks like:
 
-```
-<project_root>/
-│
-├── <project_name>/
-│     ├── settings.py
-│     ├── urls.py
-│     ├── asgi.py
-│     ├── wsgi.py
-│     └── __init__.py
-│
+```text
+django-quest-project/
+├── venv/
+├── requirements.txt
 ├── manage.py
-└── requirements.txt
+└── <project_name>/
+    ├── __init__.py
+    ├── asgi.py
+    ├── settings.py
+    ├── urls.py
+    └── wsgi.py
 ```
 
 ---
 
-# 3️⃣ Create a Django App
+## Understand the Project Structure
+
+### `manage.py`
+
+- A small script that helps you run Django commands.
+- You’ll use it for things like:
+  - `python manage.py runserver`
+  - `python manage.py migrate`
+  - `python manage.py startapp`
+
+### `<project_name>/settings.py`
+
+- A **Python module** (a `.py` file) that stores configuration:
+  - Installed apps  
+  - Database settings  
+  - Templates, static files, etc.
+
+### `<project_name>/urls.py`
+
+- Defines the **URL patterns** at the project level.
+- It decides which app handles which URL paths.
+
+### `<project_name>/wsgi.py` / `asgi.py`
+
+- Entry points for web servers (not important for beginners, but used when deploying).
+
+---
+
+## Create a Django App
+
+Now create an app for your features (e.g. blog, tasks, portfolio):
 
 ```bash
 python manage.py startapp <app_name>
 ```
 
-Add it to `<project_name>/settings.py`:
+Example:
+
+```bash
+python manage.py startapp blog
+```
+
+This creates:
+
+```text
+<app_name>/
+├── __init__.py
+├── admin.py
+├── apps.py
+├── migrations/
+│   └── __init__.py
+├── models.py
+├── tests.py
+└── views.py
+```
+
+### What these files are:
+
+- `views.py` → Python functions or classes that handle requests (“controllers”)  
+- `models.py` → Python classes that define your database tables  
+- `admin.py` → Hooks to customise the Django admin interface  
+- `apps.py` → Configuration for this app  
+- `migrations/` → Files that describe how to change your database over time  
+
+---
+
+### Register your app in settings
+
+Open:
+
+```text
+<project_name>/settings.py
+```
+
+Find `INSTALLED_APPS` and add your app **as a string**:
 
 ```python
 INSTALLED_APPS = [
+    # built-in Django apps...
     "<app_name>",
 ]
 ```
 
----
+This tells Django:
 
-## 🧩 App Structure
-
-```
-<app_name>/
-│
-├── views.py
-├── models.py
-├── urls.py
-├── admin.py
-├── tests.py
-└── apps.py
-```
+> “This app exists, load its models, admin configuration, and signals.”
 
 ---
 
-# 4️⃣ Add View & URL
+## Add Your First View and URL
 
-### 🖥️ Create a view  
-`<app_name>/views.py`
+### 1. Create a basic view function
+
+Open:
+
+```text
+<app_name>/views.py
+```
+
+Replace or add:
+
 ```python
-from django.http import HttpResponse
+from django.http import HttpResponse  # imports the HttpResponse class
 
 def home(request):
-    return HttpResponse("Hello, Django!")
+    # A basic view function.
+    # - 'request' is a Python object that represents the HTTP request.
+    # - We return an HttpResponse object with simple text.
+    return HttpResponse("Hello, Django Quest!")
 ```
 
-### 🔀 Create app URLs  
-`<app_name>/urls.py`
+**Python concept:**
+
+- A **function** is defined with `def`.  
+- `home` is the function name.  
+- `request` is a parameter (a value passed in) representing the incoming HTTP request.  
+- `return` sends back the response.
+
+---
+
+### 2. Create `urls.py` for the app
+
+Create this new file:
+
+```text
+<app_name>/urls.py
+```
+
+Add:
+
 ```python
 from django.urls import path
-from . import views
+from . import views  # import your views module from the same package
 
 urlpatterns = [
     path("", views.home, name="home"),
 ]
 ```
 
-### 🔗 Connect app URLs to project  
-`<project_name>/urls.py`
-```python
-from django.contrib import admin
-from django.urls import path, include
+**What this means:**
 
+- `urlpatterns` is a list of URL patterns.  
+- `path("", views.home, name="home")`:
+  - `""` = the root of this app (e.g. `/`)  
+  - `views.home` = call the `home` function when that path is requested  
+  - `name="home"` = gives this URL a name you can refer to in templates  
+
+---
+
+### 3. Connect the app URLs to the project URLs
+
+Open:
+
+```text
+<project_name>/urls.py
+```
+
+At the top, add:
+
+```python
+from django.urls import path, include
+```
+
+Make sure `urlpatterns` looks like:
+
+```python
 urlpatterns = [
-    path("admin/", admin.site.urls),
     path("", include("<app_name>.urls")),
 ]
 ```
 
+Now Django knows:
+
+> “For any URL starting at `/`, look inside `<app_name>/urls.py` for more patterns.”
+
 ---
 
-# 🌐 URL Flow — Diagram & Explanation
+### 4. Run the development server
+
+```bash
+python manage.py runserver
+```
+
+Open:
+
+```text
+http://127.0.0.1:8000/
+```
+
+You should see:
+
+```text
+Hello, Django Quest!
+```
+
+If yes → your first view & URL are working 🎉
+
+---
+
+## How Django Handles a Request
+
+High-level flow:
+
+```text
+Browser → Project URLs → App URLs → View → Response → Browser
+```
+
+Diagram:
 
 ```mermaid
 sequenceDiagram
-    Browser->>Project URLs: /
+    Browser->>Project URLs: GET /
     Project URLs->>App URLs: include("<app_name>.urls")
     App URLs->>Views: home()
-    Views-->>Browser: "Hello, Django!"
+    Views-->>Browser: "Hello, Django Quest!"
 ```
+
+- **Browser** sends an HTTP request  
+- **Project URLs** decide which app handles it  
+- **App URLs** pick a specific view  
+- **View** runs Python code and returns a response  
+- **Browser** displays the response  
 
 ---
 
-This diagram shows **how Django decides what to display** when someone visits your website.
+## Create a Model (BlogPost example)
 
-### 🔹 1. Browser → Project URLs  
-The user visits `/`.  
-Django checks `<project_name>/urls.py` to see who should handle the request.
+Now we’ll use a **BlogPost** as an example of a model.  
+You can adapt the pattern for *any* type of data (tasks, products, notes, etc.).
 
-### 🔹 2. Project URLs → App URLs  
-Because you added:
+Open:
 
-```python
-path("", include("<app_name>.urls"))
+```text
+<app_name>/models.py
 ```
 
-Django hands the request to:  
-`<app_name>/urls.py`
-
-### 🔹 3. App URLs → View  
-The app URL pattern:
+Add:
 
 ```python
-path("", views.home)
-```
+from django.db import models  # import Django's model base classes
 
-tells Django to run the `home()` view.
-
-### 🔹 4. View → Browser  
-Your view returns:
-
-```python
-HttpResponse("Hello, Django!")
-```
-
-Django sends this to the browser.
-
-### 💡 Summary  
-**Browser → Project URLs → App URLs → View → Browser**  
-Every Django page follows this path.
-
----
-
-# 5️⃣ Create a Model & Apply Migrations
-
-### Define a model  
-`<app_name>/models.py`
-```python
-from django.db import models
-
-class Item(models.Model):
-    name = models.CharField(max_length=100)
+class BlogPost(models.Model):
+    # A simple blog post model example.
+    # Each instance (row) represents one blog post.
+    title = models.CharField(max_length=200)
+    content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return self.name
+        # This controls how the object is shown in the admin
+        # and in other places. We return the title.
+        return self.title
 ```
 
-### Create migration files
+### Python & Django concepts here:
+
+- `class BlogPost(models.Model):`  
+  - Defines a **class** called `BlogPost`  
+  - Inherits from `models.Model` → makes it a Django model (backed by a database table)
+
+- `title = models.CharField(max_length=200)`  
+  - Defines a **field** (column) named `title`  
+  - `CharField` = short text  
+  - `max_length=200` = validation rule and DB column size  
+
+- `content = models.TextField()`  
+  - Longer, unbounded text  
+
+- `created_at = models.DateTimeField(auto_now_add=True)`  
+  - Stores date & time when the post was created  
+  - `auto_now_add=True` → automatically set on creation  
+
+- `__str__` method:  
+  - Special Python method used when printing the object  
+  - Returning `self.title` makes it readable in admin  
+
+---
+
+## Apply Migrations
+
+Django doesn’t change the database automatically when you edit models.  
+Instead, you generate and apply **migrations**.
+
+### 1. Make migrations
+
 ```bash
 python manage.py makemigrations
 ```
 
-### Apply migrations
+This looks at your `models.py` and creates a migration file inside:
+
+```text
+<app_name>/migrations/
+    0001_initial.py
+```
+
+This is like a **recipe** describing how to create the table for `BlogPost`.
+
+---
+
+### 2. Apply migrations
+
 ```bash
 python manage.py migrate
 ```
 
-### Optional: Register model in admin  
-`<app_name>/admin.py`
+This applies all outstanding migrations to your database (by default, SQLite).
+
+Now your database has a table for `BlogPost`.
+
+---
+
+### Migration flow diagram
+
+```text
+Edit models.py
+      ↓
+makemigrations  → produce migration files
+      ↓
+migrate         → change the actual database
+```
+
+---
+
+## Use the Admin Site
+
+Django comes with a built-in admin interface to manage your models.
+
+### 1. Register your model in admin
+
+Open:
+
+```text
+<app_name>/admin.py
+```
+
+Add:
+
 ```python
 from django.contrib import admin
-from .models import Item
+from .models import BlogPost  # import the model you created
 
-admin.site.register(Item)
+admin.site.register(BlogPost)
 ```
+
+This tells Django:
+
+> “Show BlogPost in the admin interface so I can add, edit, and delete posts.”
 
 ---
 
-## 🗄️ Model → Database Diagram
+### 2. Create a superuser account
 
-```
-Item Model
- ├── name : CharField(100)
- └── __str__()
-      ↓
-makemigrations
-      ↓
-0001_initial.py (migration file)
-      ↓
-migrate
-      ↓
-Database table created ✔
-```
-
----
-
-# 6️⃣ Create Superuser & Use Admin
-
-### Create superuser
 ```bash
 python manage.py createsuperuser
 ```
 
-### Run server
+You’ll be asked for:
+
+- Username  
+- Email (optional)  
+- Password (type carefully; it won’t show as you type)  
+
+---
+
+### 3. Log in to admin
+
+Run the server (if not running):
+
+```bash
+python manage.py runserver
+```
+
+Open:
+
+```text
+http://127.0.0.1:8000/admin/
+```
+
+Log in with your superuser account and you should see **Blog posts** (or similar) in the list.
+
+Click it and add a few posts.
+
+---
+
+## Show Blog Posts on a Page (List view)
+
+Now you’ll show these posts on a normal page (not just in admin).
+
+### 1. Create the list view
+
+Open:
+
+```text
+<app_name>/views.py
+```
+
+Add below your `home` view:
+
+```python
+from django.shortcuts import render
+from .models import BlogPost
+
+def blog_list(request):
+    # Show a list of all blog posts.
+    posts = BlogPost.objects.all().order_by("-created_at")
+    # 'objects' is the model manager. '.all()' returns a QuerySet (like a list from the DB).
+    # '.order_by("-created_at")' sorts newest first.
+
+    context = {
+        "posts": posts,
+    }
+
+    return render(request, "<app_name>/blog_list.html", context)
+```
+
+**Concepts:**
+
+- `BlogPost.objects` → the **manager** that lets you query the database  
+- `.all()` → get all rows  
+- `.order_by()` → sort them  
+- `render(request, template_name, context)`:
+  - Turns a template and data into an `HttpResponse`  
+  - `context` is a dictionary mapping names to Python objects  
+
+---
+
+### 2. Add a URL pattern for the list view
+
+Open:
+
+```text
+<app_name>/urls.py
+```
+
+Update:
+
+```python
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path("", views.home, name="home"),
+    path("blog/", views.blog_list, name="blog_list"),
+]
+```
+
+Now:
+
+- `/` → `home` view  
+- `/blog/` → `blog_list` view  
+
+---
+
+### 3. Create the template for the blog list
+
+Create the folder structure:
+
+```text
+<app_name>/
+└── templates/
+    └── <app_name>/
+        └── blog_list.html
+```
+
+So the full path is:
+
+```text
+<app_name>/templates/<app_name>/blog_list.html
+```
+
+Now edit `blog_list.html`:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Blog Posts</title>
+  </head>
+  <body>
+    <h1>Blog Posts</h1>
+
+    {% if posts %}
+      {% for post in posts %}
+        <article>
+          <h2>
+            <a href="{% url 'blog_detail' post.id %}">
+              {{ post.title }}
+            </a>
+          </h2>
+          <p><em>Published: {{ post.created_at|date:"F j, Y" }}</em></p>
+          <p>{{ post.content|truncatechars:150 }}</p>
+          <hr />
+        </article>
+      {% endfor %}
+    {% else %}
+      <p>No posts yet. Log into the admin and create one.</p>
+    {% endif %}
+  </body>
+</html>
+```
+
+**Template concepts:**
+
+- `{% for post in posts %}` → loops through the `posts` list from the view  
+- `{{ post.title }}` → prints the `title` field of each `BlogPost`  
+- `|truncatechars:150` → filter to shorten long content  
+
+---
+
+### 4. Test the list page
+
+Ensure server is running:
+
 ```bash
 python manage.py runserver
 ```
 
 Visit:
-```
-http://127.0.0.1:8000/admin/
+
+```text
+http://127.0.0.1:8000/blog/
 ```
 
-Login with your admin credentials.
+You should now see your blog posts listed 🎉
 
 ---
 
-# 🏁 Final Overview Diagram
+## Add a Blog Post Detail Page
+
+Now we want:
+
+- `/blog/` → list of posts  
+- `/blog/3/` → details for the post with ID 3  
+
+### 1. Detail view
+
+Open:
+
+```text
+<app_name>/views.py
+```
+
+Add:
+
+```python
+from django.shortcuts import get_object_or_404
+
+def blog_detail(request, post_id):
+    # Show a single blog post.
+    # 'post_id' comes from the URL.
+    post = get_object_or_404(BlogPost, id=post_id)
+    # get_object_or_404 tries to find the BlogPost with this id.
+    # If not found, it returns a 404 page automatically.
+
+    context = {
+        "post": post,
+    }
+
+    return render(request, "<app_name>/blog_detail.html", context)
+```
+
+**Concepts:**
+
+- `get_object_or_404(Model, **lookup)`:
+  - Runs a query  
+  - If no result → raises a 404 (page not found)  
+- Here, `post_id` is a function parameter, passed in from the URL.
+
+---
+
+### 2. URL pattern for detail view
+
+Open:
+
+```text
+<app_name>/urls.py
+```
+
+Update:
+
+```python
+urlpatterns = [
+    path("", views.home, name="home"),
+    path("blog/", views.blog_list, name="blog_list"),
+    path("blog/<int:post_id>/", views.blog_detail, name="blog_detail"),
+]
+```
+
+**Concepts:**
+
+- `"blog/<int:post_id>/"`:
+  - `<int:post_id>` is a **path converter**.  
+  - It captures a number from the URL and passes it as the `post_id` argument to `blog_detail`.  
+
+Example:
+
+- URL `/blog/5/` → `post_id = 5`
+
+---
+
+### 3. Detail template
+
+Create:
+
+```text
+<app_name>/templates/<app_name>/blog_detail.html
+```
+
+Add:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>{{ post.title }}</title>
+  </head>
+  <body>
+    <p><a href="{% url 'blog_list' %}">← Back to all posts</a></p>
+
+    <article>
+      <h1>{{ post.title }}</h1>
+      <p><em>Published: {{ post.created_at|date:"F j, Y, H:i" }}</em></p>
+      <p>{{ post.content }}</p>
+    </article>
+  </body>
+</html>
+```
+
+---
+
+### 4. Confirm the flow
+
+- Visit `/blog/`  
+- Click a post title  
+- You should be taken to `/blog/<id>/` showing the full post  
+
+---
+
+## Full Request–Response Flow Diagrams
+
+### Blog list (`/blog/`)
 
 ```mermaid
-graph LR
-    A[Project Created] --> B[App Created]
-    B --> C[Views & URLs Added]
-    C --> D[Models Created]
-    D --> E[Migrations Applied]
-    E --> F[Superuser Created]
-    F --> G[Admin Panel Working]
+sequenceDiagram
+    Browser->>Project URLs: GET /blog/
+    Project URLs->>App URLs: include("<app_name>.urls")
+    App URLs->>Views: blog_list()
+    Views->>Database: BlogPost.objects.all()
+    Database-->>Views: QuerySet[BlogPost,...]
+    Views-->>Browser: Rendered blog_list.html
 ```
 
 ---
 
-# 🎉 Completion
+### Blog detail (`/blog/<id>/`)
 
-You've built:
+```mermaid
+sequenceDiagram
+    Browser->>Project URLs: GET /blog/3/
+    Project URLs->>App URLs: include("<app_name>.urls")
+    App URLs->>Views: blog_detail(post_id=3)
+    Views->>Database: BlogPost.objects.get(id=3)
+    Database-->>Views: BlogPost
+    Views-->>Browser: Rendered blog_detail.html
+```
 
-- A Django project  
-- A working app  
-- A homepage view  
-- URL routing  
-- A database model  
-- Migrations  
-- A superuser  
-- A working admin panel  
+---
 
-You now have the full foundation for any future Django project! 🚀
+## Congratulations!
+
+You now understand:
+
+- How to **set up** a Django project  
+- How **apps** fit inside projects  
+- How **views**, **URLs**, and **templates** work together  
+- How to define **models** and use **migrations**  
+- How to use the **admin** to manage data  
+- How to use Django’s **ORM** to query the database  
+- How to build **list and detail views**  
+
+With this foundation you can explore:
+
+- Template inheritance (`base.html` and `{% extends %}`)  
+- Static files (CSS, JS, images)  
+- Django forms (`forms.Form` / `forms.ModelForm`)  
+- User authentication (login, signup, permissions)  
+- Class-based views  
+- REST APIs with Django REST Framework  
+
+You’ve built the core of a **real, dynamic Django site**.  
+From here, you can shape it into anything you like 🚀
+
+---
+
+# 🏅 Django Quest Badge  
+![Django Quest](https://img.shields.io/badge/Quest_Complete-Django_Builder-44aa44?style=for-the-badge&logo=django&logoColor=white)
+
