@@ -27,7 +27,7 @@ You can use this guide to build **any** Django project. The blog example is just
 - [Show Blog Posts on a Page (List view)](#show-blog-posts-on-a-page-list-view)
 - [Add a Blog Post Detail Page](#add-a-blog-post-detail-page)
 - [Full Request–Response Flow Diagrams](#full-requestresponse-flow-diagrams)
-- [What to Learn Next](#what-to-learn-next)
+- [Congratulations!](#Congratulations!)
 
 ---
 
