@@ -36,7 +36,7 @@ This wiki is your **map** for everything around the Django Quest workshop:
     <td align="center">
       <h3>📚 Learn Django Basics</h3>
       <p>Follow a friendly, detailed walkthrough of a full Django setup.</p>
-      <a href="How-to-Build-a-Django-Project">
+      <a href="https://github.com/tindyc/django-quest/wiki/Django-Set-up-Guide">
         <img src="https://img.shields.io/badge/Start-Learning_Guide-1DB954?style=for-the-badge&logo=readme&logoColor=white" alt="Start Learning Guide">
       </a>
     </td>
