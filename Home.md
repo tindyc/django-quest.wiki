@@ -18,7 +18,7 @@
 
 Welcome to the **Django Quest Learning Hub** 🎓  
 
-This wiki is your **animated map** for everything around the Django Quest workshop:
+This wiki is your **map** for everything around the Django Quest workshop:
 
 - 📘 A step-by-step guide to build a Django project from scratch  
 - 🧩 Diagrams & explanations of how Django pieces fit together  
