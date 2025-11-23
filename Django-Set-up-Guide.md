@@ -27,6 +27,7 @@ You can use this guide to build **any** Django project. The blog example is just
 - [Show Blog Posts on a Page (List view)](#show-blog-posts-on-a-page-list-view)
 - [Add a Blog Post Detail Page](#add-a-blog-post-detail-page)
 - [Full Request–Response Flow Diagrams](#full-requestresponse-flow-diagrams)
+- [Use a Base Template with Django Template Inheritance](#use-a-base-template-with-django-template-inheritance)
 - [Congratulations](#congratulations)
 
 ---
@@ -875,6 +876,245 @@ sequenceDiagram
 ```
 
 ---
+## Use a Base Template with Django Template Inheritance
+
+By now you have:
+
+- A homepage (`home` view)
+- A blog list page at `/blog/`
+- A blog detail page at `/blog/<id>/`
+- Templates: `blog_list.html` and `blog_detail.html`
+
+Each template currently has its **own full HTML structure**:
+
+- `<!DOCTYPE html>`
+- `<html>`, `<head>`, `<body>`
+- Page title
+- Layout
+
+This works, but it means you are **repeating the same HTML** on every page.  
+Django gives you a better way: **template inheritance**.
+
+With template inheritance you:
+
+- Create **one base layout** (e.g. `base.html`)
+- Put shared HTML and navigation there
+- Let other templates **extend** it and fill in only what changes (title + content)
+
+---
+
+### 1. Create `base.html`
+
+Create this file:
+
+```text
+<app_name>/templates/<app_name>/base.html
+```
+
+For example, if your app is called `blog`, the path will be:
+
+```text
+blog/templates/blog/base.html
+```
+
+Add the following:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>{% block title %}My Django Site{% endblock %}</title>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a href="{% url 'home' %}">Home</a> |
+        <a href="{% url 'blog_list' %}">Blog</a>
+      </nav>
+      <hr />
+    </header>
+
+    <main>
+      {% block content %}
+      <!-- Each page will put its main content here -->
+      {% endblock %}
+    </main>
+
+    <footer>
+      <hr />
+      <p>Built in the Django Quest ✨</p>
+    </footer>
+  </body>
+</html>
+```
+
+#### What are `{% block %}` tags?
+
+- `{% block title %}...{% endblock %}`  
+  This defines a **placeholder** for the page title. Child templates can override it.
+
+- `{% block content %}...{% endblock %}`  
+  This defines where each page’s main content will go.
+
+Every template that **extends** `base.html` can fill in these blocks.
+
+---
+
+### 2. Update `blog_list.html` to extend `base.html`
+
+Right now, `blog_list.html` has its own `<html>`, `<head>`, and `<body>` tags.  
+We will change it so it:
+
+- Extends the base template
+- Fills in the `title` and `content` blocks
+
+Open:
+
+```text
+<app_name>/templates/<app_name>/blog_list.html
+```
+
+Replace everything with:
+
+```django
+{% extends "<app_name>/base.html" %}
+
+{% block title %}Blog Posts{% endblock %}
+
+{% block content %}
+  <h1>Blog Posts</h1>
+
+  {% if posts %}
+    {% for post in posts %}
+      <article>
+        <h2>
+          <a href="{% url 'blog_detail' post.id %}">
+            {{ post.title }}
+          </a>
+        </h2>
+        <p><em>Published: {{ post.created_at|date:"F j, Y" }}</em></p>
+        <p>{{ post.content|truncatechars:150 }}</p>
+        <hr />
+      </article>
+    {% endfor %}
+  {% else %}
+    <p>No posts yet. Log into the admin and create one.</p>
+  {% endif %}
+{% endblock %}
+```
+
+> 🔁 Notice:  
+> We no longer have `<html>`, `<head>`, or `<body>` here — those live in `base.html` now.
+
+---
+
+### 3. Update `blog_detail.html` to extend `base.html`
+
+Open:
+
+```text
+<app_name>/templates/<app_name>/blog_detail.html
+```
+
+Replace everything with:
+
+```django
+{% extends "<app_name>/base.html" %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block content %}
+  <p><a href="{% url 'blog_list' %}">← Back to all posts</a></p>
+
+  <article>
+    <h1>{{ post.title }}</h1>
+    <p><em>Published: {{ post.created_at|date:"F j, Y, H:i" }}</em></p>
+    <p>{{ post.content }}</p>
+  </article>
+{% endblock %}
+```
+
+Again, this template now only defines the **unique content** for the detail page.  
+The layout, navigation, and footer come from `base.html`.
+
+---
+
+### 4. (Optional) Use `base.html` for your home page too
+
+If you want your homepage to share the same layout:
+
+1. Create a template for it:
+
+   ```text
+   <app_name>/templates/<app_name>/home.html
+   ```
+
+2. Add:
+
+   ```django
+   {% extends "<app_name>/base.html" %}
+
+   {% block title %}Home{% endblock %}
+
+   {% block content %}
+     <h1>Welcome to your Django project</h1>
+     <p>Use the navigation above to explore your blog.</p>
+   {% endblock %}
+   ```
+
+3. Update your `home` view in `views.py`:
+
+   ```python
+   from django.shortcuts import render
+
+   def home(request):
+       return render(request, "<app_name>/home.html")
+   ```
+
+Now all three pages — home, blog list, and blog detail — share the same header, navigation, and footer.
+
+---
+
+### 5. Test the new template workflow
+
+Make sure your server is running:
+
+```bash
+python manage.py runserver
+```
+
+Then visit:
+
+- `http://127.0.0.1:8000/` → homepage  
+- `http://127.0.0.1:8000/blog/` → list of posts  
+- `http://127.0.0.1:8000/blog/1/` (or another ID) → detail page  
+
+Check that:
+
+- The navigation bar appears on every page  
+- The footer appears on every page  
+- The page titles (`<title>`) are different for each page  
+- Content looks correct and no template errors are shown
+
+---
+
+### 6. Why this pattern is used in real Django projects
+
+Using a base template is **standard practice** because it:
+
+- Keeps your HTML **DRY** (Don’t Repeat Yourself)  
+- Makes it easy to change navigation or layout in **one place**  
+- Helps your project scale as you add more pages  
+- Matches how professional Django apps are structured
+
+You now have a clean foundation to add:
+
+- CSS and static files  
+- More pages that all extend `base.html`  
+- Consistent branding and layout across your site
+
+---
 
 ## Congratulations
 
@@ -887,10 +1127,10 @@ You now understand:
 - How to use the **admin** to manage data  
 - How to use Django’s **ORM** to query the database  
 - How to build **list and detail views**  
+- How to use a **Base Template with Django Template Inheritance**
 
 With this foundation you can explore:
 
-- Template inheritance (`base.html` and `{% extends %}`)  
 - Static files (CSS, JS, images)  
 - Django forms (`forms.Form` / `forms.ModelForm`)  
 - User authentication (login, signup, permissions)  
