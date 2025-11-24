@@ -1,0 +1,12 @@
+- 🧠 How Django Works
+- 🗂 Django Project Structure
+- 🔌 URLs, Views & Templates
+- 🗃 Models & Databases
+- 🔄 Understanding Migrations
+- 👑 Django Admin
+- 🎨 Django Templates
+- 📦 Static Files Guide
+- 🤝 Forms (Beginner Guide)
+- 🔐 Authentication Basics
+- 📚 Django Glossary
+- 🐞 Common Errors & Fixes
