@@ -1,7 +1,7 @@
-<p align="center">
-  <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZTBmYzQ4MWY2NzIzZjE3N2U3YjZiYjYzNjQ3YzRiNzhiMzlkYzMxOCZjdD1n/coxQHKASG60HrHtvkt/giphy.gif" width="160" alt="Django Quest wizard">
-</p>
 
+<p align="center">
+<img height="190" alt="banner" src="https://github.com/user-attachments/assets/3b641e22-4e0a-491b-961f-2d0535fcb84a" />
+</p>
 <h1 align="center">🧙‍♀️ Django Quest – Learning Hub</h1>
 
 <p align="center">
@@ -109,3 +109,5 @@ If you get stuck:
   ```bash
   git status
   git diff
+
+<img height="190" alt="banner" src="https://github.com/user-attachments/assets/3b641e22-4e0a-491b-961f-2d0535fcb84a" />
