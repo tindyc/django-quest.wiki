@@ -110,4 +110,3 @@ If you get stuck:
   git status
   git diff
 
-<img height="190" alt="banner" src="https://github.com/user-attachments/assets/3b641e22-4e0a-491b-961f-2d0535fcb84a" />
