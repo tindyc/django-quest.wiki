@@ -14,169 +14,1034 @@
 - [📚 Django Glossary](#-django-glossary)
 - [🐞 Common Errors & Fixes](#-common-errors--fixes)
 
-## 🧠 How Django Works (The Big Picture)
-Django follows the **MVT Pattern**:
+# 🏤 How Django Works (The Big Picture)
+## Using the Post Office Analogy (Beginner Friendly Guide)
+
+Understanding Django becomes much easier when you picture it as a **post office**.  
+Every time someone visits your website, it’s like they are sending a letter to your system. Django sorts it, processes it, looks up information, prepares a reply, and sends it back.
+
+This guide explains that entire journey in simple terms.
+
+---
+
+# 🧠 Django in One Simple Sentence  
+**Django receives a request, decides what to do with it, gathers data, prepares a response, and sends it back.**
+
+The post office analogy makes this process easy to understand.
+
+---
+
+# ✉️ 1. A Letter Arrives → Request
+
+When a user types a URL like:
 
 ```
-Browser → URL → View → Model → Template → Browser
+https://example.com/posts/
 ```
 
-### 🔍 What each part does
-| Part | Responsibility |
-|------|----------------|
-| **URL Router** | Decides *which view* handles a request |
-| **View** | Python logic — gets data, prepares output |
-| **Model** | Defines and interacts with database tables |
-| **Template** | Turns Python data into HTML |
-| **Response** | Final HTML sent back to the browser |
+it’s the same as mailing a letter to your post office.
 
-### Simple Flow Diagram
-```
-[User Clicks] → [URL Pattern] → [View] → [Model/DB]
-                                   ↓
-                              [Template HTML]
-                                   ↓
-                              [Browser Output]
+The request contains:
+
+- what the visitor wants  
+- where it should go  
+- any extra information (like search terms or form data)
+
+Django takes in this letter and begins the processing flow.
+
+---
+
+# 📮 2. Sorting Room → URLs
+
+Every request goes through the **sorting room** first.
+
+The sorting machine reads the "address" on the letter.
+
+Your `urls.py` file is the sorting map. It tells Django:
+
+> “When a letter comes in with this address, send it to the correct desk.”
+
+Example:
+
+```python
+path("posts/", post_list)
 ```
 
-## 🗂 Django Project Structure
-When you create a project:
+Meaning:
+
+> “Letters addressed to /posts/ go to the post_list desk.”
+
+If no address matches, Django returns:
+
+**404 – Address Not Found**
+
+---
+
+# 🧑‍💼 3. Desk Clerk → Views
+
+Once sorted, the letter reaches a **desk clerk**.  
+This clerk is your **view**.
+
+The view opens the letter and decides:
+
+- Do we need to fetch data?
+- Do we need to save something?
+- Which page should we send back?
+- Should we redirect them somewhere else?
+
+Example view:
+
+```python
+def post_list(request):
+    posts = Post.objects.all()
+    return render(request, "posts/list.html", {"posts": posts})
+```
+
+Views handle all the "thinking" in Django.
+
+---
+
+# 📚 4. Records Room → Models
+
+If the clerk needs data, they head to the **records room**, where all information is stored.
+
+This storage system is your **database**, and the shelves are defined by **models**.
+
+Models describe:
+
+- what kinds of records exist  
+- what fields each record contains  
+- how the data is structured  
+
+Example model:
+
+```python
+class Post(models.Model):
+    title = models.CharField(max_length=100)
+    body = models.TextField()
+```
+
+The clerk can retrieve records:
+
+```python
+Post.objects.all()
+```
+
+Or add new ones:
+
+```python
+Post.objects.create(...)
+```
+
+Models are your organised storage system.
+
+---
+
+# 🔌 5. Filing System → ORM
+
+Clerks speak Python.  
+The records room speaks SQL.
+
+The **ORM (Object Relational Mapper)** is the filing system that translates between them.
+
+When the clerk says:
+
+```python
+Post.objects.filter(author="Sam")
+```
+
+the ORM:
+
+- converts it into SQL
+- fetches the right records
+- returns them as Python objects
+
+Students do not need to write any SQL as beginners.
+
+---
+
+# 📦 6. Reply Desk → Templates
+
+Once the clerk has the information they need, they go to the **reply desk** to prepare the outgoing message.
+
+This is where **templates** come in.
+
+Templates control:
+
+- what the final page looks like  
+- layout  
+- visual structure  
+- how data is displayed  
+
+Example:
+
+```html
+<h1>{{ post.title }}</h1>
+<p>{{ post.body }}</p>
+```
+
+Templates focus only on **presentation**, not logic.
+
+---
+
+# 🚚 7. Letter Delivered → Response
+
+Finally, Django places the prepared reply into a new letter and delivers it to the user’s browser.
+
+This is the **HTTP response**.
+
+It could be:
+
+- an HTML page  
+- JSON  
+- text  
+- a redirect  
+- a file download  
+
+And with that, the cycle is complete.
+
+---
+
+# 🔄 Full Post Office Flow Diagram
 
 ```
-django-admin startproject myproject
+User Letter (Request)
+          ↓
+Sorting Room (URLs)
+          ↓
+Desk Clerk (View)
+          ↓
+Records Room ↔ Filing System (Models + ORM)
+          ↓
+Reply Desk (Templates)
+          ↓
+Letter Delivered (Response)
 ```
 
-Structure:
+This is the core of how Django works.
+
+---
+
+# ⭐ Why This Analogy Helps
+
+Each part of Django has a clear post office job:
+
+| Django Part | Post Office Role | Purpose |
+|------------|------------------|---------|
+| URL | Sorting Room | Directs the letter to the right place |
+| View | Desk Clerk | Reads the request and decides what to do |
+| Model | Records Room | Stores all the information |
+| ORM | Filing System | Retrieves data and translates formats |
+| Template | Reply Desk | Builds the final page |
+| Response | Delivered Letter | Sends the result back |
+
+You can remember the whole process as:
+
+> **Letter arrives → sorted → clerk decides → records checked → reply prepared → letter delivered**
+
+---
+
+# 🎒 Tips
+
+### ✔ 1. When something breaks, ask:  
+**Which step of the post office failed?**  
+Sorting? Clerk? Records? Reply desk?
+
+### ✔ 2. Templates do not make decisions  
+They only format the final page.
+
+### ✔ 3. If the data seems wrong  
+Check your **model**, because it defines the structure of every record.
+
+### ✔ 4. Start small  
+Even returning `"Hello, world"` is a complete Django request–response cycle.
+
+### ✔ 5. Use print() while learning  
+It’s like opening the envelope to see what’s inside.
+
+---
+
+# 🏁 Summary
+
+Django is like a clean, organised post office:
+
+- **URLs** sort the mail  
+- **Views** read and decide how to process it  
+- **Models** store everything  
+- **ORM** retrieves and saves records  
+- **Templates** prepare the reply  
+- **Responses** deliver it back  
+
+Once you understand this flow, the rest of Django becomes much clearer.
+
+# 🗂 Django Project Structure
+
+Think of your Django project like a **post office building** with different rooms, each responsible for an important task.
+
+This guide walks through every folder and file, explaining what it does in simple terms.
+
+---
+
+# 🏢 The Django Project = The Post Office Building
+
+When you run:
 
 ```
-myproject/
+django-admin startproject project_name
+```
+
+You get a structure like this:
+
+```
+project_name/
     manage.py
-    myproject/
+    project_name/
+        __init__.py
         settings.py
         urls.py
         asgi.py
         wsgi.py
 ```
 
-### 📌 What each file does
-- **manage.py** → project command tool  
-- **settings.py** → config  
-- **urls.py** → routing  
-- **asgi.py/wsgi.py** → deployment  
+Let’s break it down.
 
-## 🔌 URLs, Views & Templates
-Three pieces working together:
+---
 
-### 1. URL
-```python
-path("hello/", views.hello_page)
+# 📁 Outer Project Folder (The Post Office Property)
+
+This top-level folder is created automatically.
+
+It holds:
+
+- the `manage.py` file  
+- the inner project folder  
+- any apps you create later  
+
+It’s like the **entire property** where the post office is located.
+
+---
+
+# 📄 manage.py → The Post Office Manager
+
+`manage.py` is a little command tool that helps you interact with your project.
+
+It allows you to:
+
+- start the development server  
+- create apps  
+- make migrations  
+- run tests  
+
+Think of it as the **post office manager**, the person who handles all internal operations.
+
+Example usage:
+
+```
+python manage.py runserver
+python manage.py startapp blog
 ```
 
-### 2. View
-```python
-def hello_page(request):
-    return render(request, "hello.html", {"name": "Student"})
+---
+
+# 📁 Inner Project Folder (The Control Centre)
+
+Inside the outer folder, you’ll find another folder with the **same name**:
+
+```
+project_name/
 ```
 
-### 3. Template
-```html
-<h1>Hello {{ name }}!</h1>
-```
+This folder holds the core configuration for your whole Django “post office.”
 
-## 🗃 Models & Databases
+It’s like the **central control room** where all major decisions and settings live.
+
+---
+
+Inside it are important files:
+
+---
+
+# ⚙️ settings.py → The Building Rules & Policies
+
+This file contains all the rules for how your Django post office works.
+
+It includes:
+
+- database settings  
+- installed apps  
+- middleware  
+- static files  
+- templates  
+- security settings  
+
+Think of it as the **policy manual** for the entire post office.
+
+Whenever you add apps or change behavior, you usually update `settings.py`.
+
+---
+
+# 🗺 urls.py → The Building’s Map & Routing System
+
+This file defines the **main address map** for your entire Django project.
+
+It tells Django:
+
+> “When a letter enters the post office, which section or desk should it go to?”
+
+You will later include other app-specific maps inside this main one.
+
 Example:
+
+```python
+from django.urls import path, include
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path("", include("blog.urls")),
+]
+```
+
+---
+
+# 🌐 wsgi.py & asgi.py → The Building’s Connection to the Outside World
+
+These two files are like the **doors** connecting your Django post office to the internet.
+
+- `wsgi.py` is used for traditional web servers.
+- `asgi.py` supports modern async features (websockets, async views, etc.).
+
+You usually don’t touch these as a beginner.
+
+---
+
+# 🧩 After Creating an App
+
+When you create an app:
+
+```
+python manage.py startapp blog
+```
+
+You’ll see this:
+
+```
+blog/
+    admin.py
+    apps.py
+    models.py
+    tests.py
+    views.py
+    urls.py (you create this manually)
+    migrations/
+        __init__.py
+```
+
+Let’s explore them using the post office analogy.
+
+---
+
+# 📂 blog/ (An App = A Department in the Post Office)
+
+Every app is a **department** inside your post office.  
+For example:
+
+- blog department  
+- accounts department  
+- shop department  
+
+Each app has its own set of responsibilities.
+
+---
+
+# 🧑‍💼 views.py → Department Desk Clerks
+
+Views are like the **clerks** at specific department desks.
+
+Each view handles a type of request (letter) and prepares a response.
+
+---
+
+# 📚 models.py → Department Records Room
+
+Models store data specific to that department.
+
+Example:
+
+- blog posts  
+- comments  
+- users  
+- orders  
+
+---
+
+# 🗺 urls.py → Department Routing Table
+
+Each department can have its own routing table.
+
+You manually create this:
+
+```
+blog/
+    urls.py
+```
+
+It tells Django how to route letters **inside that department**.
+
+---
+
+# 📝 admin.py → Registering Records with the HQ Admin
+
+This file lets you register models so they appear in Django’s admin interface.
+
+It’s like giving the central admin staff permission to manage that department’s records.
+
+Example:
+
+```python
+from django.contrib import admin
+from .models import Post
+
+admin.site.register(Post)
+```
+
+---
+
+# 📦 migrations/ → Change History of Records
+
+This folder tracks model changes using migration files.
+
+They are the **change logs** for your records room.
+
+---
+
+# 🧹 __init__.py → Just Makes Things “Official”
+
+This file marks the folder as a Python package.
+
+Not something you need to worry about for now.
+
+---
+
+# 🗂 Summary Table
+
+| File / Folder | Post Office Analogy | Purpose |
+|---------------|---------------------|---------|
+| Outer Folder | Entire Property | Contains everything |
+| manage.py | Office Manager | Runs your project and commands |
+| settings.py | Rulebook | Project-wide configuration |
+| urls.py (project) | Main Sorting Map | Directs all incoming requests |
+| wsgi/asgi | Building Doors | Connects to the internet |
+| app folder | Department | Handles specific features |
+| views.py | Clerks | Decide what response to send |
+| models.py | Records Room | Stores structured data |
+| admin.py | HQ Admin Desk | Manages data through Django admin |
+| urls.py (app) | Department Map | Routes to views inside the app |
+| migrations/ | Change Logs | Keeps track of model changes |
+
+---
+
+# 🎒 Tips
+
+✔ Start with *one* app  
+Don’t create 10 apps at once — it’ll get confusing.
+
+✔ Keep apps focused  
+A blog app should only handle blog features.
+
+✔ Remember:  
+- project = the whole post office  
+- app = a department  
+- view = clerk  
+- model = records  
+- urls = routing maps  
+
+✔ If something “can’t be found” — check your routing  
+Most beginner errors happen in URLs.
+
+✔ Add new apps to `settings.py`  
+If you forget, Django won’t know the department exists.
+
+---
+
+# 🏁 Final Thought
+
+A Django project is simply a well-organised building with departments, clerks, storage rooms, routing maps and rules.  
+Once you understand the structure, building new features becomes much easier.
+
+# 🔌 URLs, Views & Templates
+
+In Django, **URLs, Views, and Templates** work together as a simple chain.  
+To make it easy to remember, we’ll continue with the **Post Office analogy**.
+
+Think of it like this:
+
+> **URL = Sorting Room → View = Desk Clerk → Template = Reply Desk**
+
+Each part has one job, and together they create every page your users see.
+
+---
+
+# 🗂 Overview  
+Here’s the whole flow in one line:
+
+**A letter arrives → it’s sorted → a clerk processes it → a reply is prepared → sent back**
+
+Now let’s break down the three main parts.
+
+---
+
+# 📮 URLs → The Sorting Room
+
+The first place a request goes is your **URL routing system**.  
+This is like the postal worker reading the address on the envelope.
+
+Your `urls.py` file tells Django:
+
+- which requests go where  
+- which view (clerk) should handle a given URL  
+- how different parts of your site are organised  
+
+Example project-level `urls.py`:
+
+```python
+from django.contrib import admin
+from django.urls import path, include
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path("", include("blog.urls")),
+]
+```
+
+Example app-level `urls.py` (you create this manually):
+
+```python
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path("", views.post_list, name="post_list"),
+    path("about/", views.about, name="about"),
+]
+```
+
+**If the address doesn’t match anything → Django returns a 404.**
+
+---
+
+# 🧑‍💼 Views → The Desk Clerks
+
+Once the letter is sorted, it lands on a clerk’s desk.  
+This clerk is called a **view**.
+
+Views decide:
+
+- what to do  
+- which data to fetch  
+- which template to use  
+- what response to return  
+
+A simple view:
+
+```python
+from django.shortcuts import render
+
+def home(request):
+    return render(request, "home.html")
+```
+
+A view that fetches data:
+
+```python
+from django.shortcuts import render
+from .models import Post
+
+def post_list(request):
+    posts = Post.objects.all()
+    return render(request, "post_list.html", {"posts": posts})
+```
+
+A view can return:
+
+- HTML  
+- JSON  
+- Text  
+- Redirects  
+
+But most of the time, beginners use:
+
+```python
+render(request, "template_name.html", context)
+```
+
+---
+
+# 📦 Templates → The Reply Desk
+
+Templates are where the final response (letter) is put together.  
+Think of templates as the **reply desk** where clerks prepare the message to send back.
+
+Templates:
+
+- define page layout  
+- display data  
+- use simple Django Template Language (DTL)  
+- avoid heavy logic  
+
+Example template:
+
+```html
+<h1>All Posts</h1>
+
+{% for post in posts %}
+  <div>
+    <h2>{{ post.title }}</h2>
+    <p>{{ post.body }}</p>
+  </div>
+{% endfor %}
+```
+
+Templates live inside:
+
+```
+app_name/
+    templates/
+        app_name/
+            file.html
+```
+
+The folder structure usually looks like:
+
+```
+blog/
+    templates/
+        blog/
+            post_list.html
+            home.html
+```
+
+This prevents name conflicts between different apps.
+
+---
+
+# 🧩 How They Work Together (Simple Diagram)
+
+```
+User → URL → View → Template → Response
+```
+
+Or in the Post Office analogy:
+
+```
+Letter arrives → Sorting Room → Clerk → Reply Desk → Letter sent back
+```
+
+---
+
+# 🔍 Example: Building a Simple Page
+
+Let’s create a page at:
+
+```
+/hello/
+```
+
+### 1. Add URL  
+`app/urls.py`:
+
+```python
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path("hello/", views.hello_page, name="hello"),
+]
+```
+
+### 2. Add View  
+`app/views.py`:
+
+```python
+from django.shortcuts import render
+
+def hello_page(request):
+    return render(request, "hello.html")
+```
+
+### 3. Add Template  
+`app/templates/app/hello.html`:
+
+```html
+<h1>Hello from Django!</h1>
+<p>This page was created using URLs → Views → Templates.</p>
+```
+
+That’s the whole chain.
+
+---
+
+# 🏁 Summary Table
+
+| Part | Analogy | What It Does |
+|------|---------|--------------|
+| URL | Sorting Room | Sends the request to the correct view |
+| View | Desk Clerk | Decides what to do and prepares data |
+| Template | Reply Desk | Builds the final HTML response |
+
+When beginners understand this trio, Django becomes much easier.
+
+---
+
+# 🎒 Tips
+
+✔ If your page won’t load → **check URLs first**  
+Most beginner errors come from routing issues.
+
+✔ If your page loads but data is missing → **check your view**  
+Maybe you forgot to pass context.
+
+✔ If HTML is broken → **check your template**  
+Small typos matter.
+
+✔ Views should stay simple  
+Don’t put UI code or heavy logic in them.
+
+✔ Templates should avoid complex logic  
+They are for displaying, not thinking.
+
+✔ Use clear names for templates  
+It makes debugging much easier.
+
+---
+
+# 🎯 Final Thought
+
+URLs, Views, and Templates are the core of how Django shows anything on a page.  
+Once you understand this chain, building real applications becomes far more intuitive — just like following a simple post office workflow.
+
+# 🗃 Models & Databases
+
+In Django, **Models and Databases** work together to store, organise, and retrieve data.  
+To keep things simple, we’ll continue using the **Post Office analogy**.
+
+Think of models as the **record sheets** used by clerks, and the database as the **big records storage room** in the post office.
+
+---
+
+# 🗂 Overview  
+Django uses:
+
+- **Models** → to define what your data *looks like*  
+- **Database** → to *store* the data  
+- **ORM** → to communicate between Django and the database  
+
+In post office terms:
+
+> **Model = Record Sheet  
+> Database = Storage Room  
+> ORM = Filing System**  
+
+---
+
+# 🗃 Models → The Record Sheets
+
+A **model** is a Python class that describes a type of information your app needs to store.
+
+Examples:
+
+- blog posts  
+- comments  
+- users  
+- products  
+- orders  
+
+In the post office analogy:
+
+> A model is the *template of a record sheet* that clerks fill out and store.
+
+Example model:
+
+```python
+from django.db import models
+
+class Post(models.Model):
+    title = models.CharField(max_length=100)
+    body = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+```
+
+This defines what a “Post” record looks like:
+
+- `title`
+- `body`
+- `created_at`
+
+Models give your data structure and rules.
+
+---
+
+# 🏢 Database → The Storage Room
+
+Once a record sheet (model instance) is created, it gets stored in the **database**.
+
+Django projects start with SQLite by default:
+
+```
+db.sqlite3
+```
+
+In the Post Office analogy:
+
+> The database is the *storage room* where all record sheets are kept safely.
+
+You can switch to:
+
+- PostgreSQL  
+- MySQL  
+- MariaDB  
+- Oracle  
+- etc.
+
+But SQLite is perfect for beginners.
+
+---
+
+# 🔌 ORM → The Filing System
+
+The **ORM (Object Relational Mapper)** is what allows Django to:
+
+- create records  
+- fetch records  
+- update records  
+- delete records  
+
+without writing SQL manually.
+
+It’s the **filing system** that handles all communication with the storage room.
+
+Example:
+
+```python
+Post.objects.all()
+```
+
+This retrieves all stored posts.
+
+More examples:
+
+```python
+Post.objects.create(title="Hello", body="World")
+Post.objects.filter(title="Hello")
+Post.objects.get(id=1)
+Post.objects.delete()
+```
+
+All of these use the ORM behind the scenes.
+
+---
+
+# 🧾 How Models, ORM, and Database Work Together
+
+```
+Clerk writes a record sheet → Record sheet goes to storage → Clerk retrieves when needed
+```
+
+Or in Django:
+
+```
+Model → ORM → Database
+```
+
+This is how data is created, stored, read, updated, and deleted.
+
+---
+
+# 🔄 Adding or Changing Models → Migrations
+
+When you create or modify a model, Django asks you to create **migrations**.
+
+Migrations are like **change logs** for your storage room.
+
+Commands:
+
+```
+python manage.py makemigrations
+python manage.py migrate
+```
+
+- `makemigrations` = “I changed the record sheet design.”
+- `migrate` = “Apply the change to the actual storage room.”
+
+This keeps your database in sync with your models.
+
+---
+
+# 📨 Example: Creating a Model and Storing Data
+
+### 1. Define the model  
+`models.py`:
 
 ```python
 class Post(models.Model):
     title = models.CharField(max_length=100)
-    content = models.TextField()
+    body = models.TextField()
 ```
 
-Creates table:
-
-```
-post
- ├── id
- ├── title
- └── content
-```
-
-## 🔄 Understanding Migrations
-Create migrations:
+### 2. Apply migrations  
 ```
 python manage.py makemigrations
-```
-
-Apply:
-```
 python manage.py migrate
 ```
 
-### Common issues
-| Issue | Fix |
-|-------|-----|
-| table doesn’t exist | run migrate |
-| no changes detected | save file + makemigrations |
-
-## 👑 Django Admin
-Register model:
+### 3. Add a new record  
+In a view, shell, or admin:
 
 ```python
-admin.site.register(Post)
+Post.objects.create(title="My First Post", body="Learning Django is fun!")
 ```
 
-Create superuser:
-```
-python manage.py createsuperuser
-```
+### 4. Retrieve records
 
-## 🎨 Django Templates
-- Variables: `{{ post.title }}`
-- Tags: `{% for ... %}`
-- Inheritance: `{% extends "base.html" %}`
-
-## 📦 Static Files Guide
-Load static:
-```html
-{% load static %}
-```
-
-Use:
-```html
-<link rel="stylesheet" href="{% static 'css/style.css' %}">
-```
-
-## 🤝 Forms (Beginner Guide)
-HTML Form:
-```html
-<form method="POST">
-  {% csrf_token %}
-  <input type="text" name="title" />
-</form>
-```
-
-View:
 ```python
-if request.method == "POST":
-    title = request.POST["title"]
+posts = Post.objects.all()
 ```
 
-## 🔐 Authentication Basics
-Built-in login, logout, users:
-```python
-from django.contrib.auth import authenticate, login
-```
+---
 
-## 📚 Django Glossary
-| Term | Meaning |
-|------|---------|
-| Model | Python → DB table |
-| View | Logic |
-| Template | HTML with tags |
-| Migration | DB change file |
+# 🗂 Summary Table
 
-## 🐞 Common Errors & Fixes
-| Error | Fix |
-|-------|-----|
-| Template not found | wrong path |
-| Static not loading | missing `{% load static %}` |
+| Part | Analogy | Purpose |
+|------|---------|---------|
+| Model | Record Sheet | Defines data structure |
+| Database | Storage Room | Stores all records |
+| ORM | Filing System | Handles data interactions |
+| Migration | Change Log | Tracks model changes |
+
+---
+
+# 🎒 Tips
+
+✔ Keep your models simple  
+Start with a few fields — add more later.
+
+✔ Use the admin panel to view your data  
+It helps visualise how records are stored.
+
+✔ Always run migrations after changing models  
+Otherwise your app will break.
+
+✔ The ORM is powerful  
+Using it helps you avoid SQL early on.
+
+✔ If something is wrong in the database  
+Check your model first — it defines everything.
+
+---
+
+# 🏁 Final Thought
+
+Models and databases form the **memory system** of your Django project.  
+They store the information your site needs to work.  
+Once you understand how record sheets (models) and the storage room (database) operate together, building dynamic pages becomes much easier.
+
+
