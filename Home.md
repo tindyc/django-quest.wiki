@@ -48,7 +48,7 @@ A guided, step-by-step journey where you build the entire Django project using *
 Explore friendly explanations, diagrams, and detailed notes about how Django works.
 
 <p align="center">
-  <a href="https://github.com/tindyc/django-quest/wiki/Django-Set-up-Guide">
+  <a href="https://github.com/tindyc/django-quest/wiki/%F0%9F%93%98-Django-Concepts">
     <img src="https://img.shields.io/badge/Open-Learning_Guide-1DB954?style=for-the-badge">
   </a>
 </p>
