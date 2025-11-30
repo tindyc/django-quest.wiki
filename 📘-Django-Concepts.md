@@ -7,7 +7,7 @@
 - [🗃 Models & Databases](#-models--databases)
 - [🔄 Understanding Migrations](#-understanding-migrations)
 - [👑 Django Admin](#-django-admin)
-- [📦 Static Files (CSS, JS, Images)](#Static-files-css-js-images)
+- [📦 Static Files (CSS, JS, Images)](#-Static-files-css-js-images)
 - [🤝 Forms (Beginner Guide)](#-forms-beginner-guide)
 - [🔐 Authentication Basics](#-authentication-basics)
 
