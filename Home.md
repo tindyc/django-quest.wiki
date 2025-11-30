@@ -102,7 +102,7 @@ Explore friendly explanations, diagrams, and detailed notes about how Django wor
 
 If you get stuck:
 
-- Re-read the relevant section in [[How to Build a Django Project]]  
+- Re-read the relevant section in [Django-Set-up-Guide](https://github.com/tindyc/django-quest/wiki/Django-Set-up-Guide)
 - Double-check the commands you ran (typo-gremlins are real 🐛)  
 - Check error messages carefully – they almost always point to the fix  
 - Use Git history to see what changed:
